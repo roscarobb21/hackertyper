@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Typing Interface</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background-color: #000;
+      color: #0f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      width: 100%;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 2rem;
+      text-shadow: 0 0 10px #0f0;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      justify-content: center;
+    }
+
+    select, button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-family: 'Courier New', monospace;
+      background-color: #000;
+      color: #0f0;
+      border: 2px solid #0f0;
+      cursor: pointer;
+    }
+
+    select:hover, button:hover {
+      background-color: #0f0;
+      color: #000;
+    }
+
+    textarea {
+      width: 100%;
+      height: 400px;
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      background-color: #0a0a0a;
+      color: #0f0;
+      caret-color: #0f0;
+      border: 2px solid #0f0;
+      padding: 15px;
+      resize: none;
+      outline: none;
+    }
+
+    textarea::placeholder {
+      color: #0f0;
+      opacity: 0.5;
+    }
+
+    .status {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .connected {
+      color: #0f0;
+    }
+
+    .disconnected {
+      color: #f00;
+    }
+
+    .typing-indicator {
+      display: none;
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #0f0;
+      animation: blink 0.5s infinite;
+    }
+
+    .typing-indicator.active {
+      display: block;
+    }
+
+    @keyframes blink {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.3;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Typing Interface</h1>
+    
+    <div class="controls">
+      <button id="clear">Clear</button>
+    </div>
+
+    <textarea id="codeInput" placeholder="Type here to broadcast to all connected clients..."></textarea>
+    
+    <div class="status">
+      <span id="connectionStatus" class="disconnected">Disconnected</span>
+    </div>
+    <div id="typingIndicator" class="typing-indicator">● ACTIVE TYPING</div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const textarea = document.getElementById('codeInput');
+    const clearButton = document.getElementById('clear');
+    const status = document.getElementById('connectionStatus');
+    const typingIndicator = document.getElementById('typingIndicator');
+
+    let typingTimeout = null;
+
+    socket.on('connect', () => {
+      status.textContent = 'Connected';
+      status.className = 'connected';
+    });
+
+    socket.on('disconnect', () => {
+      status.textContent = 'Disconnected';
+      status.className = 'disconnected';
+    });
+
+    clearButton.addEventListener('click', () => {
+      textarea.value = '';
+      socket.emit('clear');
+    });
+
+    function showTypingIndicator() {
+      typingIndicator.classList.add('active');
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => {
+        typingIndicator.classList.remove('active');
+      }, 500);
+    }
+
+    textarea.addEventListener('input', () => {
+      socket.emit('keystroke', {});
+      showTypingIndicator();
+    });
+
+    textarea.addEventListener('keydown', (e) => {
+      if (e.key.length === 1) {
+        socket.emit('keystroke', {});
+        showTypingIndicator();
+      }
+    });
+  </script>
+</body>
+</html>
