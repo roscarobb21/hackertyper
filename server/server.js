@@ -23,6 +23,10 @@ app.use(cors({
 }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.get('/api/ping', (req, res) => {
+  res.json({ msg: 'pong', from: req.ip });
+});
+
 app.get('/type', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'type.html'));
 });
@@ -62,7 +66,7 @@ io.on('connection', (socket) => {
   });
 });
 
-server.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on http://0.0.0.0:${PORT}`);
   console.log(`WebSocket server attached to same port`);
 });
