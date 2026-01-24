@@ -2,6 +2,7 @@ name: flex-hackertyper
 
 services:
   hackertyper-server:
+    build: .
     image: reg.lasting.space/flex/hackertyper-server:latest
     container_name: rfsim5g-hackertyper-server
     networks:

@@ -1,6 +1,6 @@
 import React from 'react'
 
-const CodeDisplay = ({ code, connected, latency, snippetsLoaded }) => {
+const CodeDisplay = ({ code, connected, latency, snippetsLoaded, roomId, roomStatus }) => {
   const codeRef = React.useRef(null)
   const [dots, setDots] = React.useState('')
 
@@ -34,6 +34,13 @@ const CodeDisplay = ({ code, connected, latency, snippetsLoaded }) => {
         <span className={`status ${connected ? 'connected' : 'disconnected'}`}>
           {connected ? '● CONNECTED' : '○ DISCONNECTED'}
         </span>
+        {roomId && (
+          <div className="room-status">
+            Room: <span className={roomStatus === 'joined' ? 'joined' : roomStatus === 'error' ? 'error' : 'waiting'}>
+              {roomId} ({roomStatus === 'joined' ? '✓' : roomStatus === 'error' ? '✗' : '○'})
+            </span>
+          </div>
+        )}
         <div className="latency-indicator">
           Ping: <span className={`latency-value ${getLatencyClass(latency)}`}>
             {latency}ms

@@ -1,8 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
-import { useWebSocket } from '../hooks/useWebSocket'
 
-const Typer = ({ serverUrl }) => {
-  const { connected, emitKeystroke, sendClear } = useWebSocket(serverUrl)
+const Typer = ({ connected, emitKeystroke, sendClear, roomId, roomStatus }) => {
   const [text, setText] = useState('')
   const [isTyping, setIsTyping] = useState(false)
   const typingTimeoutRef = useRef(null)
@@ -44,6 +42,13 @@ const Typer = ({ serverUrl }) => {
             {connected ? 'CONNECTED' : 'DISCONNECTED'}
           </span>
         </div>
+        {roomId && (
+          <div className="room-status">
+            Room: <span className={roomStatus === 'joined' ? 'joined' : roomStatus === 'error' ? 'error' : 'waiting'}>
+              {roomId} ({roomStatus === 'joined' ? '✓' : roomStatus === 'error' ? '✗' : '○'})
+            </span>
+          </div>
+        )}
         <div className="typing-indicator">
           Status: <span className={isTyping ? 'typing' : ''}>
             {isTyping ? 'TYPING...' : 'IDLE'}

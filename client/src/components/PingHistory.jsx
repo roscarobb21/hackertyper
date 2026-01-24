@@ -1,7 +1,7 @@
 import React from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 
-const PingHistory = ({ pingHistory }) => {
+const PingHistory = ({ pingHistory, roomId }) => {
   const getLatencyClass = (latency) => {
     if (latency < 50) return 'low'
     if (latency < 150) return 'medium'
@@ -34,7 +34,8 @@ const PingHistory = ({ pingHistory }) => {
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const link = document.createElement('a')
     link.href = URL.createObjectURL(blob)
-    link.download = `ping-history-${Date.now()}.csv`
+    const roomPrefix = roomId ? `${roomId}-` : ''
+    link.download = `ping-history-${roomPrefix}${Date.now()}.csv`
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)

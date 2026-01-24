@@ -1,15 +1,28 @@
 import { useState, useEffect, useRef } from 'react'
 import { io } from 'socket.io-client'
 
-export const useWebSocket = (serverUrl) => {
+export const useWebSocket = (serverUrl, roomId = '', role = 'hacker') => {
   const [connected, setConnected] = useState(false)
   const [code, setCode] = useState('')
   const [latency, setLatency] = useState(0)
   const [snippetsLoaded, setSnippetsLoaded] = useState(false)
   const [pingHistory, setPingHistory] = useState([])
+  const [roomStatus, setRoomStatus] = useState('disconnected')
   const socketRef = useRef(null)
   const codeStreamRef = useRef('')
   const positionRef = useRef(0)
+  const roomIdRef = useRef(roomId)
+  const roleRef = useRef(role)
+
+  useEffect(() => {
+    roleRef.current = role
+    console.log(`[DEBUG] roleRef synced to: ${role}`)
+  }, [role])
+
+  useEffect(() => {
+    roomIdRef.current = roomId
+    console.log(`[DEBUG] roomIdRef synced to: ${roomId}`)
+  }, [roomId])
 
   const getUrl = () => {
     return serverUrl || localStorage.getItem('serverUrl') || 'http://localhost:3000'
@@ -60,7 +73,8 @@ export const useWebSocket = (serverUrl) => {
   const emitKeystroke = async () => {
     try {
       const url = getUrl()
-      await fetch(`${url}/type`, {
+      const effectiveRoomId = roomIdRef.current || 'default'
+      await fetch(`${url}/type?room_id=${effectiveRoomId}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -75,7 +89,8 @@ export const useWebSocket = (serverUrl) => {
   const sendClear = async () => {
     try {
       const url = getUrl()
-      await fetch(`${url}/type/clear`, {
+      const effectiveRoomId = roomIdRef.current || 'default'
+      await fetch(`${url}/type/clear?room_id=${effectiveRoomId}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -86,7 +101,96 @@ export const useWebSocket = (serverUrl) => {
     }
   }
 
-  useEffect(() => {
+  const setupSocketListeners = (socket) => {
+    socket.on('connect', () => {
+      setConnected(true)
+      fetchSnippets()
+      
+      if (!roomIdRef.current) {
+        console.log(`[DEBUG] Socket connected but no roomId set - cannot join room`)
+        setRoomStatus('error')
+        return
+      }
+      
+      if (!roleRef.current) {
+        console.log(`[DEBUG] Socket connected but no role set - cannot join room`)
+        setRoomStatus('error')
+        return
+      }
+      
+      const validRoles = ['hacker', 'typer']
+      if (!validRoles.includes(roleRef.current)) {
+        console.log(`[DEBUG] Socket connected but invalid role: ${roleRef.current} - cannot join room`)
+        setRoomStatus('error')
+        return
+      }
+      
+      console.log(`[DEBUG] Socket connected, joining room: ${roomIdRef.current} as ${roleRef.current}`)
+      socket.emit('join_room', { roomId: roomIdRef.current, role: roleRef.current })
+    })
+
+    socket.on('disconnect', () => {
+      console.log(`[DEBUG] Socket disconnected from server`)
+      setConnected(false)
+      setRoomStatus('disconnected')
+    })
+
+    socket.on('connect_error', (error) => {
+      console.error('[DEBUG] Socket connection error:', error)
+    })
+
+    socket.on('room_joined', ({ roomId }) => {
+      console.log(`[DEBUG] Room joined event received: ${roomId}`)
+      setRoomStatus('joined')
+    })
+
+    socket.on('room_error', ({ error, message }) => {
+      console.log(`[DEBUG] Room error: ${error} - ${message}`)
+      setRoomStatus('error')
+    })
+
+    socket.on('room_left', ({ roomId }) => {
+      console.log(`[DEBUG] Room left event received: ${roomId}`)
+      setRoomStatus('disconnected')
+    })
+
+    socket.on('keystroke', (data) => {
+      console.log(`[DEBUG] Keystroke received: roomId=${data.roomId}, myRoom=${roomIdRef.current}`)
+      if (!data.roomId || data.roomId !== roomIdRef.current) {
+        console.log(`[DEBUG] Keystroke filtered out - room mismatch`)
+        return
+      }
+
+      if (data.timestamp) {
+        const ping = Date.now() - data.timestamp
+        setLatency(ping)
+        setPingHistory(prev => [...prev, { timestamp: Date.now(), latency: ping }])
+      }
+
+      const nextChunk = generateNextChars()
+      if (nextChunk) {
+        setCode(prev => prev + nextChunk)
+      }
+    })
+
+    socket.on('clear', () => {
+      console.log(`[DEBUG] Clear event received`)
+      resetCode()
+    })
+  }
+
+  const connect = (connectRoomId) => {
+    if (socketRef.current && socketRef.current.connected) {
+      console.log('[DEBUG] Already connected, skipping')
+      return
+    }
+
+    if (connectRoomId) {
+      roomIdRef.current = connectRoomId.toLowerCase()
+      console.log(`[DEBUG] Setting roomId to: ${roomIdRef.current}`)
+    }
+
+    console.log(`[DEBUG] Creating socket connection to: ${getUrl()}`)
     const socket = io(getUrl(), {
       transports: ['websocket', 'polling'],
       reconnection: true,
@@ -95,41 +199,16 @@ export const useWebSocket = (serverUrl) => {
     })
 
     socketRef.current = socket
+    setupSocketListeners(socket)
+  }
 
-    socket.on('connect', () => {
-      setConnected(true)
-      fetchSnippets()
-    })
-
-    socket.on('disconnect', () => {
-      setConnected(false)
-    })
-
-    socket.on('connect_error', (error) => {
-      console.error('Socket connection error:', error)
-    })
-
-    socket.on('keystroke', (data) => {
-      if (data.timestamp) {
-        const ping = Date.now() - data.timestamp
-        setLatency(ping)
-        setPingHistory(prev => [...prev, { timestamp: Date.now(), latency: ping }])
-      }
-      
-      const nextChunk = generateNextChars()
-      if (nextChunk) {
-        setCode(prev => prev + nextChunk)
-      }
-    })
-
-    socket.on('clear', () => {
-      resetCode()
-    })
-
-    return () => {
-      socket.disconnect()
+  const disconnect = () => {
+    if (socketRef.current) {
+      socketRef.current.disconnect()
+      socketRef.current = null
     }
-  }, [serverUrl])
+    setRoomStatus('disconnected')
+  }
 
-  return { connected, code, latency, snippetsLoaded, pingHistory, resetCode, emitKeystroke, sendClear }
+  return { connected, code, latency, snippetsLoaded, pingHistory, resetCode, emitKeystroke, sendClear, roomStatus, connect, disconnect, roomId: roomIdRef.current }
 }

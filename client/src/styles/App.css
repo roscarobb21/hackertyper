@@ -138,6 +138,105 @@ header h1 {
   box-shadow: 0 0 15px #0f0;
 }
 
+.room-input-container {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.room-input-container label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.room-input {
+  background-color: #000;
+  color: #0f0;
+  border: 1px solid #0f0;
+  padding: 8px 12px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+  outline: none;
+  width: 100px;
+  text-transform: uppercase;
+}
+
+.room-input:focus {
+  box-shadow: 0 0 10px #0f0;
+}
+
+.room-input:disabled {
+  background-color: #0a0a0a;
+  color: #444;
+  border-color: #444;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.room-input:disabled:focus {
+  box-shadow: none;
+}
+
+.enter-room-btn {
+  background: rgba(0, 255, 0, 0.1);
+  color: #0f0;
+  border: 2px solid #0f0;
+  padding: 6px 12px;
+  cursor: pointer;
+  text-transform: uppercase;
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.enter-room-btn:hover {
+  background: #0f0;
+  color: #000;
+  box-shadow: 0 0 15px #0f0;
+}
+
+.enter-room-btn.waiting {
+  color: #ff0;
+  border-color: #ff0;
+  box-shadow: 0 0 10px rgba(255, 255, 0, 0.2);
+}
+
+.enter-room-btn.joined {
+  color: #0f0;
+  border-color: #0f0;
+  box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+}
+
+.enter-room-btn.error {
+  color: #f00;
+  border-color: #f00;
+  box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+}
+
+.room-status {
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.room-status .joined {
+  color: #0f0;
+  text-shadow: 0 0 5px #0f0;
+}
+
+.room-status .error {
+  color: #f00;
+  text-shadow: 0 0 5px #f00;
+}
+
+.room-status .waiting {
+  color: #ff0;
+  text-shadow: 0 0 5px #ff0;
+}
+
 main {
   flex: 1;
   padding: 0;
