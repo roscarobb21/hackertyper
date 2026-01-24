@@ -15,6 +15,7 @@ const io = new Server(server, {
 });
 
 const PORT = 3000;
+let activeTyperId = null;
 
 app.use(express.json());
 app.use(cors({
@@ -27,8 +28,45 @@ app.get('/api/ping', (req, res) => {
   res.json({ msg: 'pong', from: req.ip });
 });
 
-app.get('/type', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'type.html'));
+let typerTimeout = null;
+
+function resetTyperTimeout() {
+  if (typerTimeout) {
+    clearTimeout(typerTimeout);
+  }
+  typerTimeout = setTimeout(() => {
+    activeTyperId = null;
+    console.log('Typer timeout - cleared active typer');
+  }, 60000);
+}
+
+app.post('/type', (req, res) => {
+  const { action } = req.body;
+  const clientId = req.ip;
+
+  if (activeTyperId && activeTyperId !== clientId) {
+    return res.status(409).json({ error: 'Another typer is already active' });
+  }
+
+  activeTyperId = clientId;
+  resetTyperTimeout();
+
+  io.emit('keystroke', { timestamp: Date.now() });
+  res.json({ success: true });
+});
+
+app.post('/type/clear', (req, res) => {
+  const clientId = req.ip;
+
+  if (activeTyperId && activeTyperId !== clientId) {
+    return res.status(409).json({ error: 'Another typer is already active' });
+  }
+
+  activeTyperId = clientId;
+  resetTyperTimeout();
+
+  io.emit('clear');
+  res.json({ success: true });
 });
 
 app.get('/snippets', (req, res) => {

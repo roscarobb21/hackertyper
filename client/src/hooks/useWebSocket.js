@@ -57,6 +57,35 @@ export const useWebSocket = (serverUrl) => {
     positionRef.current = 0
   }
 
+  const emitKeystroke = async () => {
+    try {
+      const url = getUrl()
+      await fetch(`${url}/type`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ action: 'keystroke' })
+      })
+    } catch (error) {
+      console.error('Failed to emit keystroke:', error)
+    }
+  }
+
+  const sendClear = async () => {
+    try {
+      const url = getUrl()
+      await fetch(`${url}/type/clear`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      })
+    } catch (error) {
+      console.error('Failed to send clear:', error)
+    }
+  }
+
   useEffect(() => {
     const socket = io(getUrl(), {
       transports: ['websocket', 'polling'],
@@ -102,5 +131,5 @@ export const useWebSocket = (serverUrl) => {
     }
   }, [serverUrl])
 
-  return { connected, code, latency, snippetsLoaded, pingHistory, resetCode }
+  return { connected, code, latency, snippetsLoaded, pingHistory, resetCode, emitKeystroke, sendClear }
 }

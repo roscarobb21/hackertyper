@@ -35,6 +35,39 @@ header {
   gap: 20px;
 }
 
+.role-dropdown {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.role-dropdown label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.role-select {
+  background-color: #000;
+  color: #0f0;
+  border: 1px solid #0f0;
+  padding: 8px 12px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.role-select:focus {
+  box-shadow: 0 0 10px #0f0;
+}
+
+.role-select option {
+  background-color: #000;
+  color: #0f0;
+}
+
 .header-right {
   display: flex;
   align-items: center;
@@ -390,6 +423,62 @@ code {
   background-color: rgba(255, 0, 0, 0.2);
   color: #f00;
   border: 1px solid #f00;
+}
+
+/* Typer Styles */
+.typer-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.typer-input-container {
+  flex: 1;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.typer-input {
+  width: 100%;
+  height: 100%;
+  background-color: #000;
+  color: #0f0;
+  border: 2px solid #0f0;
+  padding: 20px;
+  font-family: 'Courier New', monospace;
+  font-size: 1.2rem;
+  resize: none;
+  outline: none;
+  text-shadow: 0 0 5px #0f0;
+  box-shadow: 0 0 15px rgba(0, 255, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.typer-input:focus {
+  box-shadow: 0 0 20px rgba(0, 255, 0, 0.4);
+}
+
+.typer-input::placeholder {
+  color: #0f0;
+  opacity: 0.3;
+}
+
+.typer-controls {
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.typing-indicator {
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.typing-indicator .typing {
+  animation: blink 0.5s infinite;
 }
 
 /* Responsive adjustments */

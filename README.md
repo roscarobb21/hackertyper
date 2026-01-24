@@ -1,139 +1,205 @@
 # HackerTyper
 
-A real-time code typing application where keystrokes captured on one PC are displayed on another. Perfect for presentations, demos, or just for fun!
+A real-time multiplayer hacker typing simulator with latency monitoring. Type on the input interface and watch your keystrokes stream code to all connected viewers.
+
+![Hacker Theme](https://img.shields.io/badge/theme-hacker-green) ![WebSocket](https://img.shields.io/badge/protocol-websocket-orange)
 
 ## Features
 
-- Real-time keystroke broadcasting via WebSockets
-- Browser-based input interface (no keyboard hooks required)
-- Multiple viewing clients can connect simultaneously
-- Pre-defined code snippets (Matrix, Hacking, JavaScript)
-- Hacker-themed UI with matrix green aesthetics
-- Auto-reconnect on disconnection
+- 🎹 **Real-time Broadcasting** - Type on one device, stream to multiple viewers
+- 📊 **Latency Monitoring** - Live ping chart with detailed history table
+- 💾 **Data Export** - Export ping history to CSV
+- 🎨 **Hacker Theme** - Matrix-style green-on-black UI
+- 🔄 **Auto-reconnection** - Automatic WebSocket reconnection with retries
+- 📝 **Code Streaming** - Displays code snippets that cycle on each keystroke
 
-## Architecture
+## Quick Start
 
-- **Server**: Node.js with Express + Socket.io
-- **Client**: React with Vite
-- **Communication**: WebSocket (Socket.io)
+### Prerequisites
+
+- Node.js (v14+)
+- npm
+
+### Installation
+
+```bash
+# Clone the repository
+git clone <repository-url>
+cd evolved_hacker
+
+# Install server dependencies
+cd server
+npm install
+
+# Install client dependencies
+cd ../client
+npm install
+```
+
+### Running the Application
+
+**Terminal 1 - Start Server:**
+```bash
+cd server
+npm start
+```
+Server runs on `http://localhost:3000`
+
+**Terminal 2 - Start Client:**
+```bash
+cd client
+npm run dev
+```
+Client runs on `http://localhost:5173`
+
+## Usage
+
+### 1. Open Viewer (React App)
+Navigate to `http://localhost:5173` in your browser. This is the viewer that will display streaming code.
+
+### 2. Open Typing Interface
+Navigate to `http://localhost:3000/type` in a separate browser or tab. Type in the textarea to broadcast keystrokes.
+
+### 3. Watch the Magic
+As you type on the typing interface, code will appear on all connected viewer clients in real-time.
+
+### 4. Monitor Latency
+- Switch to the **PING** tab to see latency history
+- View the chart and detailed table
+- Export ping data to CSV for analysis
+
+### 5. Controls
+- **CLEAR SCREEN** - Resets all viewers
+- **Server URL** - Configure WebSocket server (saved to localStorage)
 
 ## Project Structure
 
 ```
-hackertyper/
-├── server/
-│   ├── server.js              # Express + Socket.io server
+evolved_hacker/
+├── client/                  # React frontend
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── CodeDisplay.jsx    # Code streaming display
+│   │   │   └── PingHistory.jsx    # Latency visualization
+│   │   ├── hooks/
+│   │   │   └── useWebSocket.js    # WebSocket connection hook
+│   │   ├── styles/
+│   │   │   └── App.css            # Hacker theme styles
+│   │   ├── App.jsx                # Main app component
+│   │   └── main.jsx               # Entry point
+│   ├── index.html
 │   ├── package.json
+│   └── vite.config.js
+│
+├── server/                  # Node.js backend
 │   ├── public/
-│   │   └── type.html          # Typing interface
-│   └── code-snippets/
-│       ├── matrix.txt
-│       ├── hacking.txt
-│       └── javascript.txt
-└── client/
-    ├── src/
-    │   ├── App.jsx
-    │   ├── components/CodeDisplay.jsx
-    │   ├── hooks/useWebSocket.js
-    │   └── styles/App.css
-    ├── package.json
-    └── index.html
+│   │   └── type.html        # Typing interface
+│   ├── code-snippets/
+│   │   ├── hacking.txt      # Hacking-themed code
+│   │   ├── javascript.txt   # JavaScript code
+│   │   └── matrix.txt       # Matrix-style code
+│   ├── server.js            # Express + Socket.io server
+│   └── package.json
+│
+├── project.md               # Detailed architecture documentation
+└── README.md                # This file
 ```
 
-## Setup Instructions
+## API Endpoints
 
-### Server Setup (PC A)
+### Server (Port 3000)
 
-1. Navigate to the server directory:
+- `GET /api/ping` - Health check
+- `GET /type` - Typing interface HTML
+- `GET /snippets` - List available code snippets
+- `GET /snippet/:filename` - Fetch specific snippet content
+
+### WebSocket Events
+
+**Client to Server:**
+- `keystroke` - Broadcast keystroke with timestamp
+- `clear` - Clear all viewers
+
+**Server to Client:**
+- `keystroke` - Receive keystroke broadcast
+- `clear` - Clear screen command
+
+## Customization
+
+### Adding Code Snippets
+
+Add new `.txt` files to `server/code-snippets/`:
 ```bash
-cd server
+server/code-snippets/
+├── python.txt
+├── rust.txt
+└── golang.txt
 ```
 
-2. Install dependencies:
-```bash
-npm install
+They will be automatically loaded on next viewer connection.
+
+### Styling
+
+Edit `client/src/styles/App.css` to customize:
+- Colors (currently green on black)
+- Fonts (Courier New monospace)
+- Animations and transitions
+- Layout and spacing
+
+### Server Configuration
+
+Edit `server/server.js`:
+```javascript
+const PORT = 3000;  // Change server port
 ```
 
-3. Start the server:
-```bash
-npm start
-```
+## Development
 
-The server will start on:
-- HTTP: `http://localhost:3000`
-- WebSocket: Port 3001
+### Build for Production
 
-4. Open the typing interface in your browser:
-```
-http://localhost:3000/type
-```
-
-### Client Setup (PC B)
-
-1. Navigate to the client directory:
 ```bash
 cd client
+npm run build
 ```
 
-2. Install dependencies:
-```bash
-npm install
-```
+Serve the `dist/` folder with your web server or configure Express to serve it.
 
-3. Start the development server:
-```bash
-npm run dev
-```
+### Available Scripts
 
-The client will start on `http://localhost:5173`
+**Server:**
+- `npm start` - Start server
+- `npm run dev` - Start server in dev mode
 
-4. Open the client in your browser and enter the server URL (default: `http://localhost:3000`)
+**Client:**
+- `npm run dev` - Start Vite dev server
+- `npm run build` - Build for production
+- `npm run preview` - Preview production build
 
-## Usage
+## Architecture
 
-1. **Start the server** on PC A and open `/type` in the browser
-2. **Start the client** on PC B
-3. **Select a code snippet** from the dropdown on the typing interface, or type freely
-4. **Type** in the textarea on PC A - the code will appear in real-time on PC B
-5. Multiple clients can connect to the same server
-
-## Code Snippets
-
-The application includes three pre-defined code snippets:
-
-- **Matrix**: C-style code with Matrix references
-- **Hacking**: Bash script with penetration testing commands
-- **JavaScript**: Node.js code with WebSocket examples
-
-You can add more snippets by placing `.txt` files in `server/code-snippets/`
+For detailed architecture documentation, including component diagrams, data flow, and technical specifications, see [project.md](./project.md).
 
 ## Troubleshooting
 
 ### Connection Issues
+- Ensure server is running on port 3000
+- Check browser console for WebSocket errors
+- Verify CORS settings in server.js
 
-- Ensure both PCs are on the same network
-- Check firewall settings on the server PC
-- Verify the server URL in the client matches the server's IP address
+### Code Not Appearing
+- Check if snippets loaded (status bar shows connection)
+- Try typing multiple keys
+- Check server logs for keystroke events
 
-### Using Across Different Networks
-
-1. Find the server PC's IP address:
-```bash
-ipconfig  # Windows
-ip addr   # Linux/Mac
-```
-
-2. Update the server URL in the client to use the server's IP:
-```
-http://SERVER_IP:3000
-```
-
-3. Ensure port forwarding is configured if necessary
+### Latency Shows 0 or High Values
+- Ensure timestamps are being sent correctly
+- Check network latency between client and server
+- Verify both client and server are on same network (if using different IPs)
 
 ## License
 
 ISC
 
-## Disclaimer
+## Contributing
 
-This application is for educational and entertainment purposes only. Always respect computer security laws and only use authorized systems for testing.
+Contributions welcome! Please read the architecture documentation in `project.md` before making changes.
