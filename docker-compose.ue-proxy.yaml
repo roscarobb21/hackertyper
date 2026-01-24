@@ -1,0 +1,15 @@
+name: flex-ue-proxy
+
+services:
+  ue-proxy:
+    image: haproxy:2.8-alpine
+    container_name: flex-space-ue-proxy
+    network_mode: container:Flex-Space-UE
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "3000"]
+      interval: 10s
+      timeout: 5s
+      retries: 3

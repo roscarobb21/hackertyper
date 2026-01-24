@@ -1,0 +1,29 @@
+name: flex-hackertyper
+
+services:
+  hackertyper-server:
+    image: reg.lasting.space/flex/hackertyper-server:latest
+    container_name: rfsim5g-hackertyper-server
+    networks:
+      traffic_net:
+        ipv4_address: 192.168.72.166
+    healthcheck:
+      test: /bin/sh -c "wget --no-verbose --tries=1 --spider http://localhost:3000/api/ping"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+      start_interval: 2s
+    stop_grace_period: 2s
+    restart: unless-stopped
+
+networks:
+  traffic_net:
+    driver: bridge
+    name: rfsim5g-oai-traffic-net
+    external: true
+    ipam:
+      config:
+        - subnet: 192.168.72.128/26
+    driver_opts:
+      com.docker.network.bridge.name: "rfsim5g-traffic"
